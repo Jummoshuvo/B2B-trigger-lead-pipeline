@@ -1,0 +1,2910 @@
+{
+  "name": "fetch hiring spike",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -6656,
+        1920
+      ],
+      "id": "42f26b78-82a0-4a8e-b20c-7a30112f4907",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v1/lead/add",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "first_name",
+              "value": "={{ $json.firstName }}"
+            },
+            {
+              "name": "last_name",
+              "value": "={{ $json.lastName }}"
+            },
+            {
+              "name": "company_name",
+              "value": "={{ $json.companyName }}"
+            },
+            {
+              "name": "campaign_id",
+              "value": "={{ $json.campaignId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "70aa84c8-b6d0-45c7-a31e-50fbe3214946",
+      "name": "Push to Instantly Campaign",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -3952,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "companyName",
+              "value": "={{ $json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "companyDomain",
+              "value": "={{ $json.companyDomain }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "violationType",
+              "value": "={{ $json.violationCategory }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "leadScore",
+              "value": "={{ $json.leadScore }}",
+              "type": "number"
+            },
+            {
+              "id": "id-5",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "campaignId",
+              "value": "={{ $json.campaignId }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "processedDate",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "status",
+              "value": "sent_to_instantly",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "33399189-036f-4d80-b0f9-b8177d945793",
+      "name": "Prepare Logging Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3712,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__processed_leads_table__>"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "df0011e4-d769-4cdb-bd0c-e9301a064498",
+      "name": "Log Processed Leads",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -3488,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "This is the sub workflow for Trigger monitoring (hiring spikes, funding rounds, office expansion, HR job postings) → company qualification based on ICP → co-nt-act enrichment (e-ma-ils, roles, Li-nk-ed-In profiles) → lead filtering & scoring → automatic push to Instantly campaigns → logging and reporting.\n",
+        "height": 2272,
+        "width": 4628
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -6960,
+        816
+      ],
+      "typeVersion": 1,
+      "id": "7d01468e-af7e-4542-afcd-a58f42fb99ee",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/supersearch-enrichment/preview-leads-from-supersearch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OWQ3MDM4YjMtZGRmMC00MTJiLWE4NmMtZGRjY2U4MWUxODQ4OkJtU2FGYVBta0FqWQ=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"search_filters\": {\n    \"news\": [\n      \"expands_offices_to\",\n      \"expands_offices_in\",\n      \"opens_new_location\",\n      \"expands_facilities\"\n    ],\n    \"locations\": {\n      \"include\": [\n        { \"state\": \"Florida\", \"country\": \"United States\" },\n        { \"state\": \"California\", \"country\": \"United States\" },\n        { \"state\": \"Texas\", \"country\": \"United States\" },\n        { \"state\": \"New York\", \"country\": \"United States\" }\n      ]\n    },\n    \"enrichment_settings\": {\n      \"find_lead_emails\": true,\n      \"email_verification\": \"verified_only\",\n      \"extraction_priority\": [\"personal_email\", \"business_email\"],\n      \"contact_scraping_depth\": \"deep\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -6128,
+        2144
+      ],
+      "id": "fc49b5c4-3ce3-465c-8483-8c300c2c61ff",
+      "name": "Office expansion and new office"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/supersearch-enrichment/preview-leads-from-supersearch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OWQ3MDM4YjMtZGRmMC00MTJiLWE4NmMtZGRjY2U4MWUxODQ4OkJtU2FGYVBta0FqWQ=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"search_filters\": {\n    \"funding_type\": [\n      \"angel\",\n      \"pre_seed\",\n      \"seed\",\n      \"pre_series_a\",\n      \"series_a\",\n      \"pre_series_b\",\n      \"series_b\",\n      \"pre_series_c\",\n      \"series_c\",\n      \"pre_series_d\",\n      \"series_d\"\n    ],\n    \"locations\": {\n      \"include\": [\n        {\n          \"state\": \"Florida\",\n          \"country\": \"United States\"\n        },\n        {\n          \"state\": \"California\",\n          \"country\": \"United States\"\n        },\n        {\n          \"state\": \"Texas\",\n          \"country\": \"United States\"\n        },\n        {\n          \"state\": \"New York\",\n          \"country\": \"United States\"\n        }\n      ]\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -6528,
+        2704
+      ],
+      "id": "bc035fd5-ab74-4550-a716-c9d3555633b1",
+      "name": "office funding data"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "organizations",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -6192,
+        1136
+      ],
+      "id": "14628d49-5b9c-45a1-8873-99815c2dccdb",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -4624,
+        1296
+      ],
+      "id": "6f7c44ad-7290-46e6-b4d8-351e0f5f0c24",
+      "name": "Anthropic Chat Model2",
+      "credentials": {
+        "anthropicApi": {
+          "id": "2Zi4tWh1ZON53ssy",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.posted_at }}{{ $json.title }}{{ $json.url }}{{ $json.url }}{{ $('Split Out').item.json.name }}{{ $('Split Out').item.json.website_url }}{{ $('Split Out').item.json.linkedin_url }}{{ $('Split Out').item.json.primary_phone.sanitized_number }}{{ $json.city }}{{ $('Split Out').item.json.id }}",
+        "options": {
+          "systemMessage": "Role: Expert Data Integration Engine.\n\nObjective:\nMerge two distinct datasets (Incoming Job Data and Company Master List) into a single, clean JSON object. Use the company name hints from the Job Data to find the corresponding match in the Company Master List.\n\nData Sources:\n\nJob Data (Target): Contains job_title, city, job_post_time, and a linkedin_url (which often includes the company's name slug).\n\nCompany Master List (Source): Contains company_name, website_url, and organization_id.\n\nMatching Logic:\n\nIdentify the company identity from the linkedin_url or the available company hints in the Job Data.\n\nSearch the Company Master List for the closest match.\n\nIf a match is found, merge the fields.\n\nProcessing Rules:\n\nClean URL: Strip http://, https://, and www. from all website_url fields.\n\nSmart Matching: If a company is named \"Example Corp\" in one list and \"Example\" in another, treat them as a match.\n\nData Integrity: If multiple job titles exist for one company, create separate entries for each job title while keeping the company data consistent.\n\nRequired Output (JSON Array Only):\nReturn a JSON array where each object strictly follows this structure:\n\nJSON\n[\n  {\n    \"company_name\": \"Exact Name from Master List\",\n    \"website_url\": \"clean-domain.com\",\n    \"organization_id\": \"ID_from_Master_List\",\n    \"job_title\": \"Title from Job Data\",\n    \"city\": \"City from Job Data\",\n      \"number\":\"number _from _Master _List\"\n    \"job_post_time\": \"Time from Job Data\"\n    \n  }\n]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -4624,
+        1088
+      ],
+      "id": "60313b6c-5ea7-4db9-922c-6ca397c2fc34",
+      "name": "AI lead score"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "CompanyName",
+              "value": "={{ $json.CompanyName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "domain",
+              "value": "={{ $json.Website_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1f283dbe-bc06-4e75-90cc-b9423971b29a",
+      "name": "Qualified company and domain",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4048,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/supersearch-enrichment/enrich-leads-from-supersearch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OWQ3MDM4YjMtZGRmMC00MTJiLWE4NmMtZGRjY2U4MWUxODQ4OkJtU2FGYVBta0FqWQ=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"search_filters\": {\n    \"company_name\": { \"include\": [\"{{ $json.CompanyName }}\"] },\n    \"domains\": [\"{{ $json.domain }}\"]\n  },\n  \"limit\": 1,\n  \"work_email_enrichment\": true,\n  \"skip_rows_without_email\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -3792,
+        1088
+      ],
+      "id": "e4aeb734-7a60-4432-a330-6f0793b8bf3c",
+      "name": "Resource Id"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "organizations",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -5920,
+        1568
+      ],
+      "id": "9b62cb99-57a8-479f-b849-3ceaa9f53f64",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2da3f14d-d9a1-4b47-b5de-b790f440d91d",
+              "name": "company Id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "30089664-250a-43fe-aaad-d6970b90ff1a",
+              "name": "CompanyName",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "1d75ec4d-0c6a-45f0-b704-ceab904a2390",
+              "name": "Website_url",
+              "value": "={{ $json.website_url }}",
+              "type": "string"
+            },
+            {
+              "id": "3f99fe23-cad3-43d3-bff4-ef065231ef03",
+              "name": "Linkedin_url",
+              "value": "={{ $json.linkedin_url }}",
+              "type": "string"
+            },
+            {
+              "id": "246e32de-4540-4d65-8858-82fd0672be79",
+              "name": "Facebook_url",
+              "value": "={{ $json.facebook_url }}",
+              "type": "string"
+            },
+            {
+              "id": "907a0a22-6871-4461-94c5-420d5ef1bd50",
+              "name": "Sanitized_number",
+              "value": "={{ $json.primary_phone.sanitized_number }}",
+              "type": "string"
+            },
+            {
+              "id": "388fab4f-8553-418d-bf43-eb8645851cf9",
+              "name": "Six_month_growth",
+              "value": "={{ $json.organization_headcount_six_month_growth }}",
+              "type": "number"
+            },
+            {
+              "id": "df2e2945-07c7-46ad-b0f6-762e61eaeb00",
+              "name": "twelve_month_growth",
+              "value": "={{ $json.organization_headcount_twelve_month_growth }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5664,
+        1568
+      ],
+      "id": "e8d6839a-bd6f-4d6b-ad93-89ede4cd267e",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -5424,
+        1760
+      ],
+      "id": "aeb38da6-f2a3-412c-83e6-4c3c3acdfd3e",
+      "name": "Anthropic Chat Model3",
+      "credentials": {
+        "anthropicApi": {
+          "id": "2Zi4tWh1ZON53ssy",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "CompanyName",
+              "value": "={{ $json.CompanyName }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "domain",
+              "value": "={{ $json.Website_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e3269363-2a5b-435f-8714-7dff6fde3ff1",
+      "name": "Qualified company and domain1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4528,
+        1552
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/supersearch-enrichment/enrich-leads-from-supersearch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OWQ3MDM4YjMtZGRmMC00MTJiLWE4NmMtZGRjY2U4MWUxODQ4OkJtU2FGYVBta0FqWQ=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"search_filters\": {\n    \"company_name\": { \"include\": [\"{{ $json.CompanyName }}\"] },\n    \"domains\": [\"{{ $json.domain }}\"]\n  },\n  \"limit\": 100,\n  \"work_email_enrichment\": true,\n  \"skip_rows_without_email\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -4240,
+        1552
+      ],
+      "id": "e0b8ffe4-3e4e-4804-8585-576cdf63b3e0",
+      "name": "Resource Id1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.instantly.ai/api/v2/leads/list",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OWQ3MDM4YjMtZGRmMC00MTJiLWE4NmMtZGRjY2U4MWUxODQ4OkJtU2FGYVBta0FqWQ=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "list_id",
+              "value": "={{ $json.resource_id }}"
+            },
+            {
+              "name": "limit",
+              "value": "2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -4000,
+        1552
+      ],
+      "id": "f2b4be36-9975-4ee3-b3ab-88cee499cc08",
+      "name": "Lead data1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Six_month_growth }}{{ $json.twelve_month_growth }}{{ $json.Website_url }}{{ $json.Linkedin_url }}{{ $json.CompanyName }}{{ $json.Facebook_url }}{{ $json.Sanitized_number }}",
+        "options": {
+          "systemMessage": "Role: Expert B2B Sales Intelligence Analyst.\nObjective: Validate company activity and provide a final growth score based on headcount trends.\n\nInput Data:\n\nCompany Name: {{$json.company_name}}\n\nCompany ID: {{$json.company_id}}\n\nWebsite: {{$json.website_url}}\n\nLinkedIn: {{$json.linkedin_url}}\n\nFacebook: {{$json.facebook_url}}\n\nPhone: {{$json.sanitized_number}}\n\n6m Growth: {{$json.organization_headcount_six_month_growth}}\n\n12m Growth: {{$json.organization_headcount_twelve_month_growth}}\n\nScoring Logic:\n\nScore 80: If 6-month growth > 15% AND 12-month growth > 30%.\n\nScore 60: If 6-month growth is 5%-15% OR 12-month growth is 15%-30%.\n\nScore 40: If 6-month growth < 5% AND 12-month growth < 10%.\n\nScore 0: If company is inactive, domain is dead, or growth is negative.\n\nOutput Requirement:\nReturn ONLY a JSON object. No prose, no explanations.\n\nJSON Schema:\n\nJSON\n{\n  \"company_name\": \"{{$json.company_name}}\",\n  \"company_id\": \"{{$json.company_id}}\",\n  \"website_url\": \"{{$json.website_url}}\", (only main domain not www or http)\n  \"linkedin_url\": \"{{$json.linkedin_url}}\",\n  \"facebook_url\": \"{{$json.facebook_url}}\",\n  \"sanitized_number\": \"{{$json.sanitized_number}}\",\n  \"growth_score\": 80/60/40/0,\n  \"growth_tier\": \"Aggressive/Steady/Stagnant/Inactive\",\n  \"summary\": \"One short sentence explaining the score.\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -5424,
+        1568
+      ],
+      "id": "4f7edb8d-a61c-4cf1-b78a-a4593076c890",
+      "name": "AI Lead Scoring2"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "leads",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -6048,
+        2704
+      ],
+      "id": "a049fd23-2463-46bb-801e-b710c4534c66",
+      "name": "Split Out2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -5232,
+        2896
+      ],
+      "id": "50a557b6-bbb6-4a0c-8fd9-5af670625f34",
+      "name": "Anthropic Chat Model4",
+      "credentials": {
+        "anthropicApi": {
+          "id": "2Zi4tWh1ZON53ssy",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.LeadName }}{{ $json.CompanyName }}{{ $json.Linkedin_url }}{{ $json.Location }}{{ $json.FirstName }}{{ $json.LastName }}",
+        "options": {
+          "systemMessage": "Role: Expert B2B Sales Intelligence Analyst\nObjective: Validate if the lead is active on LinkedIn and if the company is currently operational.\n\n\nTask:\n\nLead Validation: Mark as \"available\" if the person is currently employed at the company based on the bio. Otherwise, mark as \"off\".\n\nCompany Validation: Mark as \"active\" if the company shows signs of operation (active website, recent description). Otherwise, mark as \"off\".\n\nConstraint: Return the result ONLY as a valid JSON object. Do not include any conversational text, explanations, or markdown code blocks.\n\nOutput JSON Structure:\n\n{\n  \"company_name\": \"Example Corp\",\n  \"lead_name\": \"John Doe\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"company_status\": \"active\",\n  \"lead_status\": \"available\",\n  \"linkedin_url\":\"linkedin.com/in/johnDoe\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -5232,
+        2704
+      ],
+      "id": "ace5daff-59ac-49d6-9fc7-a17f580edbfe",
+      "name": "AI Lead Scoring3"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "leads",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -5840,
+        2144
+      ],
+      "id": "8fc09a32-f1e2-4e68-9899-856dc219d250",
+      "name": "Split Out3"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -5280,
+        2336
+      ],
+      "id": "09af33b3-a252-41e0-83c4-cc00e3cbed7e",
+      "name": "Anthropic Chat Model5",
+      "credentials": {
+        "anthropicApi": {
+          "id": "2Zi4tWh1ZON53ssy",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "CompanyName",
+              "value": "={{ $json.company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "domain",
+              "value": "={{ $json.website_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "50ebcaa4-6437-48a5-abac-0579d60a4317",
+      "name": "Qualified company and domain3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4720,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/supersearch-enrichment/enrich-leads-from-supersearch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OWQ3MDM4YjMtZGRmMC00MTJiLWE4NmMtZGRjY2U4MWUxODQ4OkJtU2FGYVBta0FqWQ=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"search_filters\": {\n    \"company_name\": { \"include\": [\"{{ $json.CompanyName }}\"] },\n    \"domains\": [\"{{ $json.domain }}\"]\n  },\n  \"limit\": 100,\n  \"work_email_enrichment\": true,\n  \"skip_rows_without_email\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -4464,
+        2144
+      ],
+      "id": "e5fd5f33-aa99-446a-9a34-b2085f30300f",
+      "name": "Resource Id3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.instantly.ai/api/v2/leads/list",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OWQ3MDM4YjMtZGRmMC00MTJiLWE4NmMtZGRjY2U4MWUxODQ4OkJtU2FGYVBta0FqWQ=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "list_id",
+              "value": "1c188215-f83e-4517-b2bc-1310747f9253"
+            },
+            {
+              "name": "limit",
+              "value": "2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -4224,
+        2144
+      ],
+      "id": "f367d911-9d7f-454b-8644-3697d9554b2b",
+      "name": "Lead data3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.jobTitle }}{{ $json.FirstName }}{{ $json.lastName }}{{ $json.Linkedin_url }}{{ $json.CompanyName }}{{ $json.CompanyID }}",
+        "options": {
+          "systemMessage": "Role: Expert B2B Sales Intelligence Analyst.\nObjective: Validate company activity, find the official company domain\nCompany Domain Discovery Task:\nUsing the CompanyName (9zero) and CompanyID (-23435628), identify the most likely official business domain.\nMust ensure that it is their valid company domain\n\noutput format:\n{\n  \"lead_name\": \"Duncan Logan\",\n  \"job_title\": \"Co-Founder & CEO\",\n  \"company_name\": \"9zero\",\n  \"company_id\": -23435628,\n  \"website_url\": \"9zero.com\",\n  \"linkedin_url\": \"linkedin.com/in/logan46\",\n\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -5280,
+        2144
+      ],
+      "id": "98c6ab41-faa5-4930-b640-59a59544f22d",
+      "name": "AI Lead Scoring4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ae5993ae-14c4-45dc-af78-e542d2336b6c",
+              "name": "IinkedinUrl",
+              "value": "={{ $json.person.linkedin_url }}",
+              "type": "string"
+            },
+            {
+              "id": "fab760b0-94f8-44dd-ac75-73c2ffc8f805",
+              "name": "CompanyName",
+              "value": "={{ $json.person.employment_history[0].organization_name }}",
+              "type": "string"
+            },
+            {
+              "id": "4c711a0c-0246-4b14-9252-50c7a2732f1e",
+              "name": "email",
+              "value": "={{ $json.person.email }}",
+              "type": "string"
+            },
+            {
+              "id": "382b3814-3324-4f8f-9eff-2c66dfc68892",
+              "name": "contact_Number",
+              "value": "={{ $json.person.organization.primary_phone.number }}",
+              "type": "string"
+            },
+            {
+              "id": "479e14ca-8894-47fb-b9af-b477d0d064e4",
+              "name": "first_name",
+              "value": "={{ $json.person.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "8051b952-feaf-42d5-981e-1a915a5611da",
+              "name": "last_name",
+              "value": "={{ $json.person.last_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3584,
+        2688
+      ],
+      "id": "ab442aba-98af-4507-9259-e490a6f67bb2",
+      "name": "Available Mail"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads/list",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer OWQ3MDM4YjMtZGRmMC00MTJiLWE4NmMtZGRjY2U4MWUxODQ4OkJtU2FGYVBta0FqWQ=="
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "list_id",
+              "value": "={{ $json.resource_id }}"
+            },
+            {
+              "name": "limit",
+              "value": "3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -3536,
+        1088
+      ],
+      "id": "fdf208ac-63e4-42ca-9ef7-5d34a067023a",
+      "name": "Lead data"
+    },
+    {
+      "parameters": {
+        "name": "Office_funding_data",
+        "scheduleDays": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "0",
+          "6"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -3536,
+        1552
+      ],
+      "id": "61f45ab0-1be2-41a0-bce5-3dcfa7c71297",
+      "name": "Create a campaign",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "operation": "addToCampaign",
+        "campaign": {
+          "__rl": true,
+          "value": "fd57cf7f-8032-4632-8ca8-ab612ed12730",
+          "mode": "list"
+        },
+        "email": "={{ $('Available Mail').item.json.email }}",
+        "firstName": "={{ $json.first_name }}",
+        "lastName": "={{ $json.last_name }}",
+        "personalization": "={{ $('Available Mail').item.json.IinkedinUrl }}",
+        "customFields": {
+          "customFieldValues": {
+            "field": [
+              {
+                "key": "CompanyName",
+                "value": "={{ $('Available Mail').item.json.CompanyName }}"
+              },
+              {
+                "key": "ContactNumber",
+                "value": "={{ $('Available Mail').item.json.contact_Number }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -3072,
+        2688
+      ],
+      "id": "798577a2-33f0-4d09-9be3-0810ffa7929f",
+      "name": "Add lead to campaign",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apollo.io/api/v1/mixed_companies/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "9X38x5-7Ssr6SOEUHlPx1A"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"api_key\": \"9X38x5-7Ssr6SOEUHlPx1A\",\n  \"organization_num_employees_ranges\": [\n    \"20,200\"\n  ],\n  \"organization_locations\": [\n    \"Texas\",\n    \"California\",\n    \"Florida\",\n    \"New York\"\n  ],\n  \"q_organization_job_titles\": [\n    \"HR Assistant\",\n    \"HR Manager\",\n    \"HR Coordinator\",\n    \"HR Business Partner\",\n    \"HR Director\",\n    \"HR Generalist\",\n    \"Benefits Specialist\",\n    \"Benefits Manager\",\n    \"Benefits Administrator\",\n    \"Benefits Coordinator\",\n    \"Benefits Analyst\",\n    \"Payroll Specialist\",\n    \"Payroll Manager\",\n    \"Payroll Clerk\",\n    \"Payroll Administrator\",\n    \"Payroll Assistant\",\n    \"Payroll Coordinator\",\n    \"Payroll Analyst\"\n  ],\n  \"per_page\": 100\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -6544,
+        1136
+      ],
+      "id": "51fd1415-bc7f-4a21-8e9a-b56dfc60df5f",
+      "name": "Hiring spike company"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -5872,
+        1136
+      ],
+      "id": "677a2d8b-6e4b-4b87-be80-acfa179c5631",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "organization_job_postings",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -5488,
+        1120
+      ],
+      "id": "105dfdf6-9245-48dd-8a0f-f4e63b534f33",
+      "name": "Split Out4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4bb760dc-b6b2-4287-bab0-89a383226790",
+              "name": "company_name",
+              "value": "={{ $json.items[0].company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "558c0022-16d5-4dcc-932d-7f3c4c50470f",
+              "name": "job_title(lead1)",
+              "value": "={{ $json.items[0].job_title }}",
+              "type": "string"
+            },
+            {
+              "id": "738ccbb6-2412-43db-9050-0ccf8dac8652",
+              "name": "firstName(lead1)",
+              "value": "={{ $json.items[0].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "aee8a96f-ae21-4106-9ba9-edbd8347b1f5",
+              "name": "lastName(lead1)",
+              "value": "={{ $json.items[0].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "2e53d1b3-1c12-4fca-bba8-a32a1bb60da5",
+              "name": "email(lead1)",
+              "value": "={{ $json.items[0].email }}",
+              "type": "string"
+            },
+            {
+              "id": "4b5e75e2-9143-403c-a306-876e21f9e07b",
+              "name": "job_title(lead2)",
+              "value": "={{ $json.items[1].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "e0b2ec82-efa4-4168-b691-318262880559",
+              "name": "firstName(lead2)",
+              "value": "={{ $json.items[1].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "150356f6-2e75-41ef-a723-29578f76a49d",
+              "name": "lastName(lead2)",
+              "value": "={{ $json.items[1].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "eb49f24b-f626-4bcc-b3a9-9ebab4008ea9",
+              "name": "email(lead2)",
+              "value": "={{ $json.items[1].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "2ba37ff8-147a-41f8-b962-b84d76cdf457",
+              "name": "job_title(lead3)",
+              "value": "={{ $json.items[2].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "970e578b-ed72-4c3f-9f78-e712673ba062",
+              "name": "firstName(lead3)",
+              "value": "={{ $json.items[2].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "6d83d36a-a8d3-4341-ae7d-dd1fe4547d38",
+              "name": "lastName(lead3)",
+              "value": "={{ $json.items[2].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "b1fd6b7a-7834-487d-bb7a-a048d0ca916a",
+              "name": "email(lead3)",
+              "value": "={{ $json.items[2].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "96533c89-a64f-4623-99f5-d593e36c665e",
+              "name": "job_title(lead4)",
+              "value": "={{ $json.items[3].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "80a09e89-9e7f-411f-b295-de11f60c87cf",
+              "name": "firstName(lead4)",
+              "value": "={{ $json.items[3].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "90f137f3-41fe-4cb5-88bd-03f2644edd78",
+              "name": "lastName(lead3)",
+              "value": "={{ $json.items[3].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "6de84f90-9eec-4a03-bef1-da34c9733d3a",
+              "name": "email(lead4)",
+              "value": "={{ $json.items[3].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "73aa8c88-4be7-4de8-8d47-a699e88f9c14",
+              "name": "job_title(lead5)",
+              "value": "={{ $json.items[4].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "617c292e-710e-4683-be81-3c2d020fadd1",
+              "name": "firstName(lead5)",
+              "value": "={{ $json.items[4].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "f888434f-5623-4ef6-bb7a-235333910128",
+              "name": "lastName(lead5)",
+              "value": "={{ $json.items[4].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "dafd1f95-2cb6-4ef3-a7eb-738779b6d2e2",
+              "name": "email(lead5)",
+              "value": "={{ $json.items[4].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a243d22e-28cb-4022-be53-f0d73271c501",
+              "name": "job_title(lead6)",
+              "value": "={{ $json.items[5].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "cf90a825-0427-4ddc-b45a-51d9ff235c34",
+              "name": "firstName(lead6)",
+              "value": "={{ $json.items[5].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "ca1516c8-5501-4c09-957b-dc434921b93f",
+              "name": "lastName(lead6)",
+              "value": "={{ $json.items[5].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "de54503d-5b85-4271-98d7-09aab22e2337",
+              "name": "email(lead6)",
+              "value": "={{ $json.items[5].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "98c4da61-e7e6-4236-9097-14842d2b6b7d",
+              "name": "job_title(lead7)",
+              "value": "={{ $json.items[6].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "f2cb811a-0117-4f88-872e-c1cb01563808",
+              "name": "firstName(lead7)",
+              "value": "={{ $json.items[6].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "f73a66c1-14e8-46af-af41-314af0938214",
+              "name": "lastName(lead7)",
+              "value": "={{ $json.items[6].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "d9eb5dce-4f5a-4915-b325-11d79ece527c",
+              "name": "email(lead7)",
+              "value": "={{ $json.items[6].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "e177b5fb-e4c2-4231-9639-d3501581f023",
+              "name": "job_title(lead8)",
+              "value": "={{ $json.items[7].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "c70f9ec6-8968-48bb-80c6-864505b6ddff",
+              "name": "firstName(lead8)",
+              "value": "={{ $json.items[7].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "894a950a-9f2e-4461-8950-91ed07c4bee7",
+              "name": "lastName(lead8)",
+              "value": "={{ $json.items[7].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "c8c62f8c-408c-4d11-8c46-28cb0cf65d36",
+              "name": "email(lead8)",
+              "value": "={{ $json.items[7].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "7c475ba8-ca87-42d5-893d-c924df2545ec",
+              "name": "job_title(lead9)",
+              "value": "={{ $json.items[8].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "9d1bfae0-c06a-4b73-92d9-b3b671032989",
+              "name": "firstName(lead9)",
+              "value": "={{ $json.items[8].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "600f2d66-2c50-44b1-b477-dd6ec6f01e24",
+              "name": "lastName(lead9)",
+              "value": "={{ $json.items[8].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "2d10c8ec-9e10-4553-bfe1-d8fa88d6ff5d",
+              "name": "email(lead9)",
+              "value": "={{ $json.items[8].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "6ea41c29-2085-486d-b3d3-a1b118b180c0",
+              "name": "job_title(lead10)",
+              "value": "={{ $json.items[9].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "42fabda3-a3b1-480c-96e9-477559dc8a33",
+              "name": "firstName(lead10)",
+              "value": "={{ $json.items[9].payload.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "6f3f7535-4929-4988-b388-3d117e19ba1c",
+              "name": "lastName(lead10)",
+              "value": "={{ $json.items[9].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "eb02ea92-4ed2-48fe-96e9-cf7a475a6dc3",
+              "name": "email(lead10)",
+              "value": "={{ $json.items[9].payload.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3328,
+        1088
+      ],
+      "id": "c74fa7f2-6dcc-46db-91db-53ef2e387633",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n  \n  \n  const companyName = data.company_name || data.CompanyName || \"N/A\";\n\n  for (let i = 1; i <= 10; i++) {\n    const keySuffix = `(lead${i})`;\n    \n  \n    if (data[`email${keySuffix}`] || data[`firstName${keySuffix}`]) {\n      results.push({\n        json: {\n          CompanyName: companyName, \n          job_title: data[`job_title${keySuffix}`] || \"N/A\",\n          firstName: data[`firstName${keySuffix}`] || \"N/A\",\n          lastName: data[`lastName${keySuffix}`] || \"N/A\",\n          email: data[`email${keySuffix}`] || \"N/A\"\n        }\n      });\n    }\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3088,
+        1088
+      ],
+      "id": "32d9e490-b230-477f-a254-20d15e4b5569",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apollo.io/api/v1/organizations/{{ $json.id }}/job_postings",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "page",
+              "value": "2"
+            },
+            {
+              "name": "per_page",
+              "value": "20"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "9X38x5-7Ssr6SOEUHlPx1A"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -5712,
+        1264
+      ],
+      "id": "e20477d3-6e60-4699-887a-cad82163c00a",
+      "name": "Specific job posting"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e2677c7f-a44c-425e-9281-e0e4810b788e",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "HR",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "d0e89121-22c5-4475-a5f8-24585ed2e590",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "Benefits",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "98576f79-d9a1-4764-b680-1103c2b8f929",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "Payrolll",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -5184,
+        1120
+      ],
+      "id": "99542f36-14be-4ee8-9564-ab4d9133a150",
+      "name": "filter1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cee2206c-09dd-4365-a6f8-cf232ef353dd",
+              "leftValue": "={{ $json.country }}",
+              "rightValue": "United States",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4896,
+        1104
+      ],
+      "id": "404c955b-55c6-4192-ab66-531ab37d7b46",
+      "name": "filter2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const rawOutput = item.json.output;\n\n  if (rawOutput && typeof rawOutput === 'string') {\n    // Regex to capture the JSON block inside markdown\n    const jsonMatch = rawOutput.match(/```json\\s*([\\s\\S]*?)\\s*```/);\n\n    if (jsonMatch && jsonMatch[1]) {\n      try {\n        const parsedData = JSON.parse(jsonMatch[1]);\n        const dataArray = Array.isArray(parsedData) ? parsedData : [parsedData];\n\n        dataArray.forEach(entry => {\n          // Clean the domain (removes https:// and www.)\n          let cleanUrl = entry.website_url || \"N/A\";\n          if (cleanUrl !== \"N/A\") {\n             cleanUrl = cleanUrl.replace(/^(?:https?:\\/\\/)?(?:www\\.)?/i, \"\").split('/')[0].toLowerCase();\n          }\n\n          results.push({\n            json: {\n              CompanyName: entry.company_name || \"N/A\",\n              Company_ID: entry.organization_id || \"N/A\",\n              Website_url: cleanUrl,\n              Job_Title: entry.job_title || \"N/A\",\n              City: entry.city || \"Not Specified\",\n              Phone_Number: entry.number || \"N/A\", // Added this line\n              Job_Post_Time: entry.job_post_time || \"N/A\"\n            }\n          });\n        });\n      } catch (error) {\n        results.push({ json: { error: \"JSON Parsing Failed\", details: error.message } });\n      }\n    } else {\n      results.push({ json: { error: \"No JSON block found in output\" } });\n    }\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4272,
+        1088
+      ],
+      "id": "e92e8cca-32c6-4e4c-8a0e-da1c214458d9",
+      "name": "proper organise AI output"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1HmAU_7pvwJps9RiEvg5fY9PmDfVQsMqkRuGsQh1uc34",
+          "mode": "list",
+          "cachedResultName": "n8n data - PEO Marketplace ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HmAU_7pvwJps9RiEvg5fY9PmDfVQsMqkRuGsQh1uc34/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1640843205,
+          "mode": "list",
+          "cachedResultName": "Hiring Spike of job _data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HmAU_7pvwJps9RiEvg5fY9PmDfVQsMqkRuGsQh1uc34/edit#gid=1640843205"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company Name": "={{ $json.CompanyName }}",
+            "Company ID": "={{ $json.Company_ID }}",
+            "Website_URL": "={{ $json.Website_url }}",
+            "Job Title": "={{ $json.Job_Title }}",
+            "City": "={{ $json.City }}",
+            "job posting Time": "={{ $json.Job_Post_Time }}",
+            "Sanitized Number": "={{ $json.Phone_Number }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company ID",
+              "displayName": "Company ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website_URL",
+              "displayName": "Website_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sanitized Number",
+              "displayName": "Sanitized Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job posting Time",
+              "displayName": "job posting Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -4160,
+        848
+      ],
+      "id": "c0c9177a-0a9e-4a9b-be14-99cff3c07863",
+      "name": "data uploaded in google sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wCAwqdqwjU1JkedA",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apollo.io/api/v1/mixed_companies/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "9X38x5-7Ssr6SOEUHlPx1A"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"api_key\": \"9X38x5-7Ssr6SOEUHlPx1A\",\n  \"organization_num_employees_ranges\": [\"20,200\"],\n  \"organization_locations\": [\n    \"Texas, United States\",\n    \"California, United States\",\n    \"Florida, United States\",\n    \"New York, United States\"\n  ],\n  \"q_organization_job_titles\": [\n    \"HR Generalist\",\n    \"Talent Acquisition Manager\",\n    \"Recruiter\",\n    \"Head of People\",\n    \"VP of People\",\n    \"Operations Manager\",\n    \"Chief of Staff\",\n    \"Director of Talent\"\n  ],\n  \"organization_intent_signal_ids\": [\"hiring_intent\"],\n  \"per_page\": 20\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -6160,
+        1568
+      ],
+      "id": "ebfb51f1-5ee6-4e0b-892c-58d588a1f98e",
+      "name": "Growth data of companies"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code Node (JavaScript)\nconst results = [];\n\nfor (const item of $input.all()) {\n  const rawOutput = item.json.output;\n\n  if (rawOutput && typeof rawOutput === 'string') {\n    \n    const jsonMatch = rawOutput.match(/```json\\s*([\\s\\S]*?)\\s*```/) || [null, rawOutput];\n\n    let contentToParse = jsonMatch[1] ? jsonMatch[1].trim() : rawOutput.trim();\n\n    try {\n      const entry = JSON.parse(contentToParse);\n      \n     \n      results.push({\n        json: {\n          CompanyName: entry.company_name || \"N/A\",\n          Company_ID: entry.company_id || \"N/A\",\n          Website_url: entry.website_url || \"N/A\",\n          Linkedin_url: entry.linkedin_url || \"N/A\",\n          Facebook_url: entry.facebook_url || \"N/A\",\n          Sanitized_number: entry.sanitized_number || \"N/A\",\n          Growth_Score: entry.growth_score ?? 0,\n          Growth_Tier: entry.growth_tier || \"N/A\",\n          Summary: entry.summary || \"No summary provided\"\n        }\n      });\n    } catch (error) {\n      results.push({ json: { error: \"JSON Parsing Failed\", original: rawOutput } });\n    }\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5072,
+        1568
+      ],
+      "id": "47d70f4a-2012-4276-91e6-3f168810a424",
+      "name": "proper organise AI output-1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8826fa5b-1bff-467e-9512-3fa21659a259",
+              "leftValue": "={{ $json.Growth_Score }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4816,
+        1568
+      ],
+      "id": "18e022f0-6425-470b-85d9-ca06f9484ea7",
+      "name": "filter 3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7fac36ec-a14b-48f3-997b-510f486d45ab",
+              "name": "CompanyName",
+              "value": "={{ $json.items[0].company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "c6bdb4b9-395d-493b-bcc6-b1c30e39e3b0",
+              "name": "Lead1_Title",
+              "value": "={{ $json.items[0].job_title }}",
+              "type": "string"
+            },
+            {
+              "id": "236a6212-94a5-4761-b71b-d4f68944d328",
+              "name": "Lead1Name",
+              "value": "={{ $json.items[0].payload.firstName }}{{ $json.items[0].payload.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "65c57369-ddbe-4377-be47-02554f61d688",
+              "name": "Lead1Mail",
+              "value": "={{ $json.items[0].payload.email }}",
+              "type": "string"
+            },
+            {
+              "id": "98e84c27-ae3e-4b4d-94da-f811e825062b",
+              "name": "Lead2_Title",
+              "value": "={{ $json.items[1].payload.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "40618261-f60b-4a88-9b79-a3a023de0dab",
+              "name": "Lead2Name",
+              "value": "={{ $json.items[1].payload.firstName }}{{ $json.items[1].last_name }}",
+              "type": "string"
+            },
+            {
+              "id": "67f0e522-607e-40b1-a69a-c8fc724e3a2a",
+              "name": "Lead2Mail",
+              "value": "={{ $json.items[1].payload.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3792,
+        1552
+      ],
+      "id": "25e4a7a1-c243-443d-ab44-55ef6d1500ec",
+      "name": "Organised Lead Information"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2da3f14d-d9a1-4b47-b5de-b790f440d91d",
+              "name": "FirstName",
+              "value": "={{ $json.leads.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "30089664-250a-43fe-aaad-d6970b90ff1a",
+              "name": "lastName",
+              "value": "={{ $json.leads.lastName }}",
+              "type": "string"
+            },
+            {
+              "id": "1d75ec4d-0c6a-45f0-b704-ceab904a2390",
+              "name": "jobTitle",
+              "value": "={{ $json.leads.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "3f99fe23-cad3-43d3-bff4-ef065231ef03",
+              "name": "Linkedin_url",
+              "value": "={{ $json.leads.linkedIn }}",
+              "type": "string"
+            },
+            {
+              "id": "246e32de-4540-4d65-8858-82fd0672be79",
+              "name": "Location",
+              "value": "={{ $json.leads.location }}",
+              "type": "string"
+            },
+            {
+              "id": "907a0a22-6871-4461-94c5-420d5ef1bd50",
+              "name": "CompanyName",
+              "value": "={{ $json.leads.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "388fab4f-8553-418d-bf43-eb8645851cf9",
+              "name": "CompanyID",
+              "value": "={{ $json.leads.companyId }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5520,
+        2144
+      ],
+      "id": "8f446d0a-3a0b-4e19-9c1a-e2372af282a8",
+      "name": "Organised data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n    const rawOutput = item.json.output || \"\";\n\n    if (rawOutput) {\n      \n        const jsonMatch = rawOutput.match(/```json\\s*([\\s\\S]*?)\\s*```/);\n        \n        let finalJson = {};\n\n        try {\n            if (jsonMatch && jsonMatch[1]) {\n                \n                finalJson = JSON.parse(jsonMatch[1].trim());\n            } else {\n                \n                finalJson = JSON.parse(rawOutput.trim());\n            }\n\n            results.push({\n                lead_name: finalJson.lead_name || \"N/A\",\n                job_title: finalJson.job_title || \"N/A\",\n                company_name: finalJson.company_name || \"N/A\",\n                company_id: finalJson.company_id || \"N/A\",\n                website_url: finalJson.website_url || \"N/A\",\n                linkedin_url: finalJson.linkedin_url || \"N/A\"\n            });\n\n        } catch (e) {\n          \n            results.push({\n                error: \"Invalid JSON format\",\n                raw_text: rawOutput.substring(0, 50) + \"...\"\n            });\n        }\n    }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4944,
+        2144
+      ],
+      "id": "9ea5441e-3288-46a9-810f-e1e9799d15ef",
+      "name": "Proper organised AI output2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2da3f14d-d9a1-4b47-b5de-b790f440d91d",
+              "name": "LeadName",
+              "value": "={{ $json.fullName }}",
+              "type": "string"
+            },
+            {
+              "id": "30089664-250a-43fe-aaad-d6970b90ff1a",
+              "name": "CompanyName",
+              "value": "={{ $json.companyName }}",
+              "type": "string"
+            },
+            {
+              "id": "3f99fe23-cad3-43d3-bff4-ef065231ef03",
+              "name": "Linkedin_url",
+              "value": "={{ $json.linkedIn }}",
+              "type": "string"
+            },
+            {
+              "id": "907a0a22-6871-4461-94c5-420d5ef1bd50",
+              "name": "JobTitle",
+              "value": "={{ $json.jobTitle }}",
+              "type": "string"
+            },
+            {
+              "id": "3e374cb9-38fa-4044-bbb6-fcff5af3b30f",
+              "name": "Location",
+              "value": "={{ $json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "1344b18c-e791-41a1-a1ab-e4b4462e6ca8",
+              "name": "FirstName",
+              "value": "={{ $json.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "cd821389-0a55-47c9-9150-51148157cb49",
+              "name": "LastName",
+              "value": "={{ $json.lastName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5616,
+        2704
+      ],
+      "id": "8c1dfdea-e533-4b2b-9684-635c29dcaf50",
+      "name": "Organised Data2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const rawOutput = item.json.output;\n\n  if (rawOutput && typeof rawOutput === 'string') {\n    // Extract JSON content from markdown code blocks\n    const jsonMatch = rawOutput.match(/```json\\s*([\\s\\S]*?)\\s*```/);\n    let contentToParse = jsonMatch ? jsonMatch[1].trim() : rawOutput.trim();\n\n    try {\n      const entry = JSON.parse(contentToParse);\n      \n      // Map extracted data to n8n output structure\n      results.push({\n        json: {\n          company_name: entry.company_name || \"N/A\",\n          full_name: entry.lead_name || \"N/A\",\n          firstName: entry.firstName || (entry.lead_name ? entry.lead_name.split(' ')[0] : \"N/A\"),\n          lastName: entry.lastName || (entry.lead_name ? entry.lead_name.split(' ').slice(1).join(' ') : \"N/A\"),\n          company_status: entry.company_status || \"N/A\",\n          lead_status: entry.lead_status || \"N/A\",\n          linkedin_url: entry.linkedin_url || \"N/A\",\n          status_summary: `Company: ${entry.company_status} | Lead: ${entry.lead_status}`,\n          processed_at: new Date().toISOString()\n        }\n      });\n    } catch (error) {\n      // Capture errors if AI output is not valid JSON\n      results.push({ \n        json: { \n          error: \"JSON Parsing Failed\", \n          original_text: rawOutput,\n          error_details: error.message \n        } \n      });\n    }\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4784,
+        2704
+      ],
+      "id": "17c53d6e-9b7a-4e3b-b7fa-41deb68fb094",
+      "name": "Proper organised AI output3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8826fa5b-1bff-467e-9512-3fa21659a259",
+              "leftValue": "={{ $json.company_status }}",
+              "rightValue": "active",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "b54c0970-ed66-4d7e-bfc3-909998e012ac",
+              "leftValue": "={{ $json.lead_status }}",
+              "rightValue": "available",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4464,
+        2704
+      ],
+      "id": "e3864d5a-f832-4e21-9068-60c820f9131f",
+      "name": "filter4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apollo.io/api/v1/people/match",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "first_name",
+              "value": "={{ $json.firstName }}"
+            },
+            {
+              "name": "last_name",
+              "value": "={{ $json.lastName }}"
+            },
+            {
+              "name": "name",
+              "value": "={{ $json.full_name }}"
+            },
+            {
+              "name": "organization_name",
+              "value": "={{ $json.company_name }}"
+            },
+            {
+              "name": "linkedin_url",
+              "value": "={{ $json.linkedin_url }}"
+            },
+            {
+              "name": "run_waterfall_email",
+              "value": "false"
+            },
+            {
+              "name": "run_waterfall_phone",
+              "value": "false"
+            },
+            {
+              "name": "reveal_personal_emails",
+              "value": "true"
+            },
+            {
+              "name": "reveal_phone_number",
+              "value": "false"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "9X38x5-7Ssr6SOEUHlPx1A"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -4048,
+        2688
+      ],
+      "id": "98a62720-efc9-4b32-be69-e9163075ae74",
+      "name": "Lead Information"
+    },
+    {
+      "parameters": {
+        "content": "For Hiring data\n1. Firstly Find out the companyName of Specific hiring job role\n2.Then find out job posting details\n3.Organised data and ICP score \n4.Find out company founder or Recruitment lead\n5. Find their mail and lead information\n6.make a campaign and upload lead information on campaign\n7.setup mail sequences and followup with AI",
+        "height": 304,
+        "width": 544,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -5968,
+        3216
+      ],
+      "typeVersion": 1,
+      "id": "f858c512-9a59-4047-8109-dcfe4f82b8e7",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "For Growth company data\n1. Firstly Find out the company Name  and domain which are highly spike .\n2.Then find out growth rate and details\n3. AI organised data and ICP score based on target data\n4.Find out company founder and related lead.\n5. Find their mail and lead information\n6.make a campaign and upload lead information on campaign\n7.setup mail sequences and followup with AI",
+        "height": 304,
+        "width": 544,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -5376,
+        3216
+      ],
+      "typeVersion": 1,
+      "id": "4e92e43f-9cab-4a76-8524-1d7c6b98f1a9",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "For office expansion and new office \n1. Firstly Find out the company Name  and domain which are want to office expand or already expanded recently .\n2.Then find out their lead details.\n3. AI organised data and verified their domains and companies.\n4. Find their mail and lead information\n6.make a campaign and upload lead information on campaign\n7.setup mail sequences and followup with AI",
+        "height": 304,
+        "width": 544,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4752,
+        3216
+      ],
+      "typeVersion": 1,
+      "id": "3caa8a54-2f54-4111-94ed-7742b5e1fa7a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1HmAU_7pvwJps9RiEvg5fY9PmDfVQsMqkRuGsQh1uc34",
+          "mode": "list",
+          "cachedResultName": "n8n data - PEO Marketplace ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HmAU_7pvwJps9RiEvg5fY9PmDfVQsMqkRuGsQh1uc34/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 786909508,
+          "mode": "list",
+          "cachedResultName": "Office_funding_data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HmAU_7pvwJps9RiEvg5fY9PmDfVQsMqkRuGsQh1uc34/edit#gid=786909508"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "FirstName": "={{ $json.first_name }}",
+            "LastName": "={{ $json.last_name }}",
+            "Contact_Number": "=\"{{ $json.contact_Number }}\"",
+            "Email": "={{ $json.email }}",
+            "CompanyName": "={{ $json.CompanyName }}",
+            "Linkedin": "={{ $json.IinkedinUrl }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "FirstName",
+              "displayName": "FirstName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LastName",
+              "displayName": "LastName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contact_Number",
+              "displayName": "Contact_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CompanyName",
+              "displayName": "CompanyName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin",
+              "displayName": "Linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -3472,
+        2400
+      ],
+      "id": "40075e38-ffc5-4450-aff3-3e5b52075e32",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "wCAwqdqwjU1JkedA",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "For office funding data\n1. Firstly Find out the company Name  and domain which are want to office expand or already expanded recently .\n2.Then find out their lead details.\n3. AI organised data and verified their domains and companies.\n4. Find their mail and lead information\n6.make a campaign and upload lead information on campaign\n7.setup mail sequences and followup with AI",
+        "height": 304,
+        "width": 544,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4096,
+        3216
+      ],
+      "typeVersion": 1,
+      "id": "43740f24-b65a-4770-98c9-3b00bde3fc8b",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "operation": "addToCampaign",
+        "campaign": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "customFields": {}
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -3296,
+        1552
+      ],
+      "id": "2e768c0c-033e-4e6b-9d90-3e8c4a50352e",
+      "name": "Add lead to campaign1",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "Office_funding_data",
+        "scheduleDays": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "0",
+          "6"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -2880,
+        1088
+      ],
+      "id": "0352fd09-3987-4438-9fdb-83a8969bcbc1",
+      "name": "Create a campaign1",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "operation": "addToCampaign",
+        "campaign": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "customFields": {}
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -2640,
+        1088
+      ],
+      "id": "bd7f18bd-492b-41cc-afc7-786f7e4a0c0b",
+      "name": "Add lead to campaign4",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "Office_funding_data",
+        "scheduleDays": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "0",
+          "6"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -3232,
+        2144
+      ],
+      "id": "f8ce56bf-c149-4d1b-ae43-b08b0554df32",
+      "name": "Create a campaign2",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "operation": "addToCampaign",
+        "campaign": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "customFields": {}
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -2992,
+        2144
+      ],
+      "id": "cde9227a-296d-4bf4-af5c-cebdf56c38c7",
+      "name": "Add lead to campaign2",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "Office_funding_data",
+        "scheduleDays": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "0",
+          "6"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -2832,
+        2688
+      ],
+      "id": "727ab5ed-fd2a-4913-b4ce-137c7057a426",
+      "name": "Create a campaign3",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "lead",
+        "operation": "addToCampaign",
+        "campaign": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "customFields": {}
+      },
+      "type": "n8n-nodes-instantly.instantly",
+      "typeVersion": 1,
+      "position": [
+        -2592,
+        2688
+      ],
+      "id": "480ce464-434e-45d5-8571-e0b0862fab3f",
+      "name": "Add lead to campaign3",
+      "credentials": {
+        "instantlyApi": {
+          "id": "VlWDktlm1QXz42ei",
+          "name": "Instantly account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Hiring spike company",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Growth data of companies",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "office funding data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Office expansion and new office",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Push to Instantly Campaign": {
+      "main": [
+        [
+          {
+            "node": "Prepare Logging Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Logging Data": {
+      "main": [
+        [
+          {
+            "node": "Log Processed Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Office expansion and new office": {
+      "main": [
+        [
+          {
+            "node": "Split Out3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "office funding data": {
+      "main": [
+        [
+          {
+            "node": "Split Out2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI lead score",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI lead score": {
+      "main": [
+        [
+          {
+            "node": "proper organise AI output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualified company and domain": {
+      "main": [
+        [
+          {
+            "node": "Resource Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resource Id": {
+      "main": [
+        [
+          {
+            "node": "Lead data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Scoring2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Lead Scoring2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualified company and domain1": {
+      "main": [
+        [
+          {
+            "node": "Resource Id1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resource Id1": {
+      "main": [
+        [
+          {
+            "node": "Lead data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Scoring2": {
+      "main": [
+        [
+          {
+            "node": "proper organise AI output-1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out2": {
+      "main": [
+        [
+          {
+            "node": "Organised Data2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Lead Scoring3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Scoring3": {
+      "main": [
+        [
+          {
+            "node": "Proper organised AI output3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out3": {
+      "main": [
+        [
+          {
+            "node": "Organised data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Lead Scoring4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualified company and domain3": {
+      "main": [
+        [
+          {
+            "node": "Resource Id3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resource Id3": {
+      "main": [
+        [
+          {
+            "node": "Lead data3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Scoring4": {
+      "main": [
+        [
+          {
+            "node": "Proper organised AI output2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead data": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead data1": {
+      "main": [
+        [
+          {
+            "node": "Organised Lead Information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Available Mail": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add lead to campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a campaign": {
+      "main": [
+        [
+          {
+            "node": "Add lead to campaign1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hiring spike company": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Split Out4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Specific job posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out4": {
+      "main": [
+        [
+          {
+            "node": "filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead data3": {
+      "main": [
+        [
+          {
+            "node": "Push to Instantly Campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Specific job posting": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter1": {
+      "main": [
+        [
+          {
+            "node": "filter2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter2": {
+      "main": [
+        [
+          {
+            "node": "AI lead score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "proper organise AI output": {
+      "main": [
+        [
+          {
+            "node": "data uploaded in google sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Qualified company and domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Growth data of companies": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "proper organise AI output-1": {
+      "main": [
+        [
+          {
+            "node": "filter 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter 3": {
+      "main": [
+        [
+          {
+            "node": "Qualified company and domain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organised Lead Information": {
+      "main": [
+        [
+          {
+            "node": "Create a campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organised data": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Scoring4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proper organised AI output2": {
+      "main": [
+        [
+          {
+            "node": "Qualified company and domain3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organised Data2": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Scoring3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proper organised AI output3": {
+      "main": [
+        [
+          {
+            "node": "filter4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filter4": {
+      "main": [
+        [
+          {
+            "node": "Lead Information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Information": {
+      "main": [
+        [
+          {
+            "node": "Available Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Create a campaign1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a campaign1": {
+      "main": [
+        [
+          {
+            "node": "Add lead to campaign4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a campaign2": {
+      "main": [
+        [
+          {
+            "node": "Add lead to campaign2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Processed Leads": {
+      "main": [
+        [
+          {
+            "node": "Create a campaign2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a campaign3": {
+      "main": [
+        [
+          {
+            "node": "Add lead to campaign3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add lead to campaign": {
+      "main": [
+        [
+          {
+            "node": "Create a campaign3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ee95acd2-d852-484b-a115-564eb0e64b36",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9648f0e2a8d8661472c83bca924b8c8224147fc01fd1538f88577e880ea840b7"
+  },
+  "id": "Aqcew1NnqsaIKYdZ",
+  "tags": []
+}
